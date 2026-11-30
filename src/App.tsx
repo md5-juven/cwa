@@ -4,7 +4,7 @@ import { AppBoot } from '@/components/AppBoot'
 import { AppHeader } from '@/components/AppHeader'
 import { BottomNav } from '@/components/BottomNav'
 import { LoginGate } from '@/components/LoginGate'
-import { Skeleton } from '@/components/ui/skeleton'
+import { FormFallback, HomeFallback } from '@/components/PageFallbacks'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider, useAuth } from '@/context/AuthContext'
 import { ThemeProvider } from '@/context/ThemeContext'
@@ -30,38 +30,6 @@ function markBooted() {
   }
 }
 
-function PageFallback() {
-  return (
-    <div className="page-shell flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-7 w-40 max-w-full bg-muted" />
-        <Skeleton className="h-4 w-56 max-w-full bg-muted" />
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Skeleton className="h-28 rounded-xl bg-muted" />
-        <Skeleton className="h-28 rounded-xl bg-muted" />
-        <Skeleton className="h-28 rounded-xl bg-muted" />
-      </div>
-      <div className="rounded-xl border bg-card p-4">
-        <Skeleton className="mb-4 h-4 w-28 bg-muted" />
-        <div className="mx-auto flex h-[220px] w-full max-w-[260px] items-center justify-center">
-          <Skeleton className="size-[148px] rounded-full bg-muted" />
-        </div>
-      </div>
-      <div className="rounded-xl border bg-card p-4">
-        <Skeleton className="mb-4 h-4 w-36 bg-muted" />
-        <div className="flex h-[240px] items-end gap-2">
-          <Skeleton className="h-[40%] flex-1 rounded-t-md bg-muted" />
-          <Skeleton className="h-[70%] flex-1 rounded-t-md bg-muted" />
-          <Skeleton className="h-[55%] flex-1 rounded-t-md bg-muted" />
-          <Skeleton className="h-[85%] flex-1 rounded-t-md bg-muted" />
-          <Skeleton className="h-[45%] flex-1 rounded-t-md bg-muted" />
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function AuthenticatedApp() {
   const { user } = useAuth()
   const [dockOpen, setDockOpen] = useState(true)
@@ -79,12 +47,24 @@ function AuthenticatedApp() {
     >
       <AppHeader />
       <main className="w-full min-w-0 overflow-x-clip">
-        <Suspense fallback={<PageFallback />}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/form" element={<FormPage />} />
-          </Routes>
-        </Suspense>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <Suspense fallback={<HomeFallback />}>
+                <HomePage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/form"
+            element={
+              <Suspense fallback={<FormFallback />}>
+                <FormPage />
+              </Suspense>
+            }
+          />
+        </Routes>
       </main>
       <BottomNav onOpenChange={setDockOpen} />
     </div>
