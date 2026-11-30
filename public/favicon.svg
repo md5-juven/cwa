@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 48" fill="none">
+  <rect width="168" height="48" rx="8" fill="#0a0a0a"/>
+  <g stroke="#f4f4f5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M34 10.5 A 15.5 15.5 0 1 0 34 37.5" stroke-width="9"/>
+    <path d="M48 11 L60.5 37.5 L73 11 L85.5 37.5 L98 11" stroke-width="8.5"/>
+    <path d="M112 38.5 L126 10.5" stroke-width="8.5"/>
+    <path d="M126 10.5 L140 38.5" stroke-width="8.5"/>
+  </g>
+  <path d="M 111 39 C 118 39.5 123 36 126.5 29.5 C 130 23.5 136 20.5 146 20.5 L 152 20.5" stroke="#0a0a0a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <g stroke="#f4f4f5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M 111 39 C 118 39.5 123 36 126.5 29.5 C 130 23.5 136 20.5 146 20.5 L 152 20.5" stroke-width="6.5"/>
+    <path d="M150.5 14.5 L161 20.5 L150.5 26.5 Z" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+  <g stroke="#0a0a0a" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M33.2 12.2 A 13.2 13.2 0 1 0 33.2 35.8" stroke-width="1.35" stroke-dasharray="2.4 2.6"/>
+    <path d="M50.2 13.2 L60.5 35.2 L73 13.2 L85.5 35.2 L95.8 13.2" stroke-width="1.35" stroke-dasharray="2.4 2.6"/>
+    <path d="M114.4 35.8 L125.2 14" stroke-width="1.35" stroke-dasharray="2.4 2.6"/>
+    <path d="M126.8 14 L137.6 35.8" stroke-width="1.35" stroke-dasharray="2.4 2.6"/>
+    <path d="M113 38.5 C118.5 39 123 35.5 126.2 29.5 C129.5 23.8 135.5 21.2 145.5 20.5 L150 20.5" stroke-width="1.2" stroke-dasharray="2.2 2.5"/>
+  </g>
+</svg>

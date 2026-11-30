@@ -1,0 +1,111 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { HashRouter, Route, Routes } from 'react-router-dom'
+import { AppBoot } from '@/components/AppBoot'
+import { AppHeader } from '@/components/AppHeader'
+import { BottomNav } from '@/components/BottomNav'
+import { LoginGate } from '@/components/LoginGate'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Toaster } from '@/components/ui/sonner'
+import { AuthProvider, useAuth } from '@/context/AuthContext'
+import { ThemeProvider } from '@/context/ThemeContext'
+
+const HomePage = lazy(() => import('@/pages/Home'))
+const FormPage = lazy(() => import('@/pages/Form'))
+
+const BOOT_KEY = 'cwa-session-booted'
+
+function hasBootedThisSession() {
+  try {
+    return sessionStorage.getItem(BOOT_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function markBooted() {
+  try {
+    sessionStorage.setItem(BOOT_KEY, '1')
+  } catch {
+    // ignore
+  }
+}
+
+function PageFallback() {
+  return (
+    <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-4 w-64" />
+      <div className="grid grid-cols-3 gap-3">
+        <Skeleton className="h-20" />
+        <Skeleton className="h-20" />
+        <Skeleton className="h-20" />
+      </div>
+      <Skeleton className="h-56 w-full" />
+    </div>
+  )
+}
+
+function AuthenticatedApp() {
+  const { user } = useAuth()
+  const [dockOpen, setDockOpen] = useState(true)
+
+  if (!user) return <LoginGate />
+
+  return (
+    <div
+      className="min-h-dvh transition-[padding-bottom] duration-300 ease-out"
+      style={{ paddingBottom: dockOpen ? '5.75rem' : '5rem' }}
+    >
+      <AppHeader />
+      <main>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/form" element={<FormPage />} />
+          </Routes>
+        </Suspense>
+      </main>
+      <BottomNav onOpenChange={setDockOpen} />
+    </div>
+  )
+}
+
+function BootShell() {
+  const [ready, setReady] = useState(() => hasBootedThisSession())
+  const [progress, setProgress] = useState(20)
+
+  useEffect(() => {
+    if (ready) return
+
+    const t1 = window.setTimeout(() => setProgress(72), 90)
+    const t2 = window.setTimeout(() => {
+      setProgress(100)
+      markBooted()
+      setReady(true)
+    }, 420)
+
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+    }
+  }, [ready])
+
+  if (!ready) return <AppBoot progress={progress} />
+
+  return (
+    <HashRouter>
+      <AuthenticatedApp />
+      <Toaster richColors position="top-center" closeButton />
+    </HashRouter>
+  )
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <BootShell />
+      </AuthProvider>
+    </ThemeProvider>
+  )
+}
