@@ -33,14 +33,31 @@ function markBooted() {
 function PageFallback() {
   return (
     <div className="page-shell flex flex-col gap-4">
-      <Skeleton className="h-8 w-40 max-w-full" />
-      <Skeleton className="h-4 w-64 max-w-full" />
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <Skeleton className="h-20" />
-        <Skeleton className="h-20" />
-        <Skeleton className="h-20" />
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-7 w-40 max-w-full bg-muted" />
+        <Skeleton className="h-4 w-56 max-w-full bg-muted" />
       </div>
-      <Skeleton className="h-56 w-full" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Skeleton className="h-28 rounded-xl bg-muted" />
+        <Skeleton className="h-28 rounded-xl bg-muted" />
+        <Skeleton className="h-28 rounded-xl bg-muted" />
+      </div>
+      <div className="rounded-xl border bg-card p-4">
+        <Skeleton className="mb-4 h-4 w-28 bg-muted" />
+        <div className="mx-auto flex h-[220px] w-full max-w-[260px] items-center justify-center">
+          <Skeleton className="size-[148px] rounded-full bg-muted" />
+        </div>
+      </div>
+      <div className="rounded-xl border bg-card p-4">
+        <Skeleton className="mb-4 h-4 w-36 bg-muted" />
+        <div className="flex h-[240px] items-end gap-2">
+          <Skeleton className="h-[40%] flex-1 rounded-t-md bg-muted" />
+          <Skeleton className="h-[70%] flex-1 rounded-t-md bg-muted" />
+          <Skeleton className="h-[55%] flex-1 rounded-t-md bg-muted" />
+          <Skeleton className="h-[85%] flex-1 rounded-t-md bg-muted" />
+          <Skeleton className="h-[45%] flex-1 rounded-t-md bg-muted" />
+        </div>
+      </div>
     </div>
   )
 }

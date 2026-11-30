@@ -96,12 +96,14 @@ export async function submitCaptain(
     return { ok: true, submittedAt: new Date().toISOString() }
   }
 
-  if (!WEB_APP_URL) {
+  // In dev, POST through the Vite proxy to avoid Apps Script CORS/redirects.
+  const postUrl = import.meta.env.DEV ? '/api/sheet' : WEB_APP_URL
+  if (!postUrl) {
     return { ok: false, error: 'Sheet URL is not configured' }
   }
 
   try {
-    const res = await fetch(WEB_APP_URL, {
+    const res = await fetch(postUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'addCaptain', row }),
@@ -125,7 +127,13 @@ export async function submitCaptain(
     }
     return { ok: false, error: `Submit failed (${res.status})` }
   } catch (err) {
-    // Fallback no-cors POST if CORS blocks
+    // Fallback no-cors POST if CORS blocks (production direct URL only)
+    if (!WEB_APP_URL || import.meta.env.DEV) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Network error',
+      }
+    }
     try {
       await fetch(WEB_APP_URL, {
         method: 'POST',

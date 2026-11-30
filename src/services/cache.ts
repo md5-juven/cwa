@@ -1,6 +1,6 @@
 import type { CaptainSheetRow } from '@/types/captain'
 
-const CACHE_KEY = 'cwa-captains-cache-v1'
+const CACHE_KEY = 'cwa-captains-cache-v2'
 const CACHE_MAX_AGE_MS = 1000 * 60 * 20
 
 export interface CaptainsCachePayload {

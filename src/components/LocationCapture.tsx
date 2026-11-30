@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
@@ -13,6 +13,14 @@ interface LocationCaptureProps {
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
+function permissionDeniedMessage() {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+  if (isIOS) {
+    return 'Location blocked. In Safari: aA → Website Settings → Location → Allow, then tap again.'
+  }
+  return 'Location blocked. Open site settings → Location → Allow, then tap again.'
+}
+
 export function LocationCapture({
   latitude,
   longitude,
@@ -25,44 +33,82 @@ export function LocationCapture({
   )
   const [error, setError] = useState('')
 
-  const handleGetLocation = () => {
+  useEffect(() => {
+    if (latitude != null && longitude != null) {
+      setStatus('success')
+      setError('')
+    }
+  }, [latitude, longitude])
+
+  const applyPosition = (position: GeolocationPosition) => {
+    const lat = position.coords.latitude
+    const lng = position.coords.longitude
+    onCapture({
+      latitude: lat,
+      longitude: lng,
+      location: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+    })
+    setStatus('success')
+    setError('')
+  }
+
+  const requestPosition = () => {
+    navigator.geolocation.getCurrentPosition(
+      applyPosition,
+      (err) => {
+        setStatus('error')
+        if (err.code === err.PERMISSION_DENIED) {
+          setError(permissionDeniedMessage())
+        } else if (err.code === err.TIMEOUT) {
+          setError('Location timed out. Move outdoors or try again.')
+        } else {
+          setError('Could not get location. Check GPS and try again.')
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 20000,
+      }
+    )
+  }
+
+  const handleGetLocation = async () => {
     if (disabled || status === 'loading') return
+
+    if (!window.isSecureContext) {
+      setStatus('error')
+      setError('Location needs a secure (HTTPS) connection.')
+      return
+    }
+
     if (!navigator.geolocation) {
       setStatus('error')
-      setError('Geolocation is not supported on this device')
+      setError('Geolocation is not supported on this device.')
       return
     }
 
     setStatus('loading')
     setError('')
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const lat = position.coords.latitude
-        const lng = position.coords.longitude
-        onCapture({
-          latitude: lat,
-          longitude: lng,
-          location: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+    // Ask permission explicitly when the Permissions API is available.
+    // On many mobile browsers this surfaces the system prompt more reliably.
+    try {
+      if (navigator.permissions?.query) {
+        const permission = await navigator.permissions.query({
+          name: 'geolocation' as PermissionName,
         })
-        setStatus('success')
-      },
-      (err) => {
-        setStatus('error')
-        if (err.code === err.PERMISSION_DENIED) {
-          setError('Location permission denied')
-        } else if (err.code === err.TIMEOUT) {
-          setError('Location request timed out. Try again')
-        } else {
-          setError('Could not get location')
+        if (permission.state === 'denied') {
+          setStatus('error')
+          setError(permissionDeniedMessage())
+          return
         }
-      },
-      {
-        enableHighAccuracy: false,
-        maximumAge: 60000,
-        timeout: 10000,
       }
-    )
+    } catch {
+      // Safari may throw on permissions.query — still try getCurrentPosition.
+    }
+
+    requestPosition()
   }
 
   return (
@@ -71,7 +117,7 @@ export function LocationCapture({
         type="button"
         variant={status === 'success' ? 'secondary' : 'outline'}
         className="w-full"
-        onClick={handleGetLocation}
+        onClick={() => void handleGetLocation()}
         disabled={disabled || status === 'loading'}
       >
         {status === 'loading' ? <Spinner /> : status === 'success' ? <Check /> : <MapPin />}
@@ -79,7 +125,9 @@ export function LocationCapture({
           ? 'Getting location'
           : status === 'success'
             ? 'Location captured'
-            : 'Get current location'}
+            : status === 'error'
+              ? 'Try location again'
+              : 'Get current location'}
       </Button>
       {status === 'success' && location ? (
         <p className="tabular text-xs text-muted-foreground">{location}</p>

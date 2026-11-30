@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -26,6 +26,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useAuth } from '@/context/AuthContext'
+import { clearFormDraft, readFormDraft, writeFormDraft } from '@/lib/formDraft'
 import { buildSheetRow, validateCaptainForm } from '@/lib/validation'
 import { appendCaptainToCache } from '@/services/cache'
 import { submitCaptain } from '@/services/sheetApi'
@@ -42,12 +43,19 @@ type SubmitStatus = 'idle' | 'loading' | 'done' | 'error'
 export default function FormPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [tab, setTab] = useState('personal')
-  const [form, setForm] = useState<CaptainFormState>(INITIAL_FORM)
+  const draft = readFormDraft()
+  const [tab, setTab] = useState(draft?.tab ?? 'personal')
+  const [form, setForm] = useState<CaptainFormState>(draft?.form ?? INITIAL_FORM)
   const [touched, setTouched] = useState<Partial<Record<keyof CaptainFormState, boolean>>>({})
   const [errors, setErrors] = useState<Partial<Record<keyof CaptainFormState, string>>>({})
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle')
   const [submitError, setSubmitError] = useState('')
+
+  // Keep draft across mobile permission prompts / accidental reloads
+  useEffect(() => {
+    if (submitStatus === 'done') return
+    writeFormDraft(form, tab)
+  }, [form, tab, submitStatus])
 
   const update = <K extends keyof CaptainFormState>(key: K, value: CaptainFormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -111,6 +119,9 @@ export default function FormPage() {
       ...row,
       'Submitted At': result.submittedAt || new Date().toISOString(),
     })
+    clearFormDraft()
+    setForm(INITIAL_FORM)
+    setTab('personal')
     setSubmitStatus('done')
     toast.success('Captain saved')
     setTimeout(() => navigate('/', { replace: true }), 900)
@@ -213,7 +224,12 @@ export default function FormPage() {
                   location={form.location}
                   disabled={busy}
                   onCapture={({ latitude, longitude, location }) => {
-                    setForm((prev) => ({ ...prev, latitude, longitude, location }))
+                    setForm((prev) => {
+                      const next = { ...prev, latitude, longitude, location }
+                      // Persist immediately — iOS may reload after granting location
+                      writeFormDraft(next, tab)
+                      return next
+                    })
                   }}
                 />
                 <FieldDescription>Optional</FieldDescription>

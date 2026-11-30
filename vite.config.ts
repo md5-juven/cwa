@@ -9,6 +9,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url))
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const sheetUrl = env.VITE_GOOGLE_SHEET_WEB_APP_URL
+  const sheet = sheetUrl?.startsWith('http') ? new URL(sheetUrl) : null
   const base = env.VITE_BASE_PATH ?? '/'
 
   return {
@@ -20,13 +21,17 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      proxy: sheetUrl?.startsWith('http')
+      proxy: sheet
         ? {
             '/api/sheet': {
-              target: sheetUrl,
+              target: sheet.origin,
               changeOrigin: true,
               secure: true,
-              rewrite: () => '',
+              // Apps Script returns 302 → googleusercontent; follow on the proxy
+              // so the browser stays same-origin and keeps query params.
+              followRedirects: true,
+              rewrite: (requestPath) =>
+                requestPath.replace(/^\/api\/sheet/, sheet.pathname),
             },
           }
         : undefined,
