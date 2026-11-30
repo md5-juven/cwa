@@ -143,9 +143,11 @@ export default function FormPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-6">
-      <header className="mb-5">
-        <h1 className="text-[1.65rem] font-semibold leading-tight">Add captain</h1>
+    <div className="page-shell">
+      <header className="mb-5 min-w-0">
+        <h1 className="text-[1.5rem] font-semibold leading-tight sm:text-[1.65rem]">
+          Add captain
+        </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
           Record profile and experience details from your conversation.
         </p>
@@ -271,7 +273,10 @@ export default function FormPage() {
                         period === entry.period || !usedIncomePeriods.has(period)
                     )
                     return (
-                      <div key={`${entry.period}-${index}`} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                      <div
+                        key={`${entry.period}-${index}`}
+                        className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto] items-center gap-2"
+                      >
                         <Select
                           value={entry.period}
                           onValueChange={(v) =>
@@ -280,7 +285,7 @@ export default function FormPage() {
                           disabled={busy}
                         >
                           <SelectTrigger
-                            className="w-full"
+                            className="w-full min-w-0"
                             aria-label={`Income period ${index + 1}`}
                           >
                             <SelectValue />
@@ -303,6 +308,7 @@ export default function FormPage() {
                           onBlur={() => markTouched('incomes')}
                           disabled={busy}
                           placeholder="₹ amount"
+                          className="min-w-0"
                           aria-label={`${entry.period} income amount`}
                           aria-invalid={!!showError('incomes')}
                         />

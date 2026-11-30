@@ -102,17 +102,19 @@ export function CwaLogo({
   size = 32,
   title = 'CWA',
 }: CwaLogoProps) {
-  const height = typeof size === 'number' ? `${size}px` : size
+  const heightPx = typeof size === 'number' ? size : Number.parseFloat(size) || 32
+  const widthPx = Math.round(heightPx * (168 / 48))
 
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 168 48"
-      width="auto"
-      height={height}
+      width={widthPx}
+      height={heightPx}
       role="img"
       aria-label={title}
-      className={cn('inline-block shrink-0 text-foreground', className)}
+      className={cn('inline-block max-w-full shrink-0 text-foreground', className)}
+      preserveAspectRatio="xMidYMid meet"
     >
       <title>{title}</title>
       <CwaWordmarkPaths />

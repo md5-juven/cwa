@@ -98,23 +98,28 @@ export default function HomePage() {
   }, [rows])
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-6">
+    <div className="page-shell">
       <header className="mb-5 flex flex-col gap-4">
-        <div>
-          <h1 className="text-[1.65rem] font-semibold leading-tight">Dashboard</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Captain responses from your sheet</p>
+        <div className="min-w-0">
+          <h1 className="text-[1.5rem] font-semibold leading-tight sm:text-[1.65rem]">
+            Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Captain responses from your sheet
+          </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <Button
             variant="outline"
             size="icon"
+            className="shrink-0"
             onClick={() => load(true)}
             disabled={refreshing}
             aria-label="Refresh data"
           >
             {refreshing ? <Spinner /> : <RefreshCw />}
           </Button>
-          <Button asChild className="flex-1" size="lg">
+          <Button asChild className="min-w-0 flex-1" size="lg">
             <Link to="/form">
               <Plus data-icon="inline-start" />
               Add captain
@@ -140,30 +145,30 @@ export default function HomePage() {
       ) : null}
 
       {status === 'ok' ? (
-        <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-3 gap-3">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <StatCard label="Total" value={total} />
             <StatCard label="Interested" value={interested} />
             <StatCard label="Not interested" value={notInterested} />
           </div>
 
-          <Card>
+          <Card className="min-w-0 overflow-hidden">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Interest split</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="min-w-0">
               {pieData.length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">No responses yet</p>
               ) : (
-                <div className="h-52">
-                  <ResponsiveContainer width="100%" height="100%">
+                <div className="h-48 w-full min-w-0 overflow-hidden sm:h-52">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                     <PieChart>
                       <Pie
                         data={pieData}
                         dataKey="value"
                         nameKey="name"
-                        innerRadius={48}
-                        outerRadius={72}
+                        innerRadius={44}
+                        outerRadius={68}
                         paddingAngle={2}
                       >
                         {pieData.map((entry) => (
@@ -178,22 +183,22 @@ export default function HomePage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="min-w-0 overflow-hidden">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Submissions by day</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="min-w-0">
               {byDate.length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">
                   Dates appear after submissions include Submitted At
                 </p>
               ) : (
-                <div className="h-52">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={byDate}>
+                <div className="h-48 w-full min-w-0 overflow-hidden sm:h-52">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                    <BarChart data={byDate} margin={{ left: 0, right: 4, top: 4, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                      <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                      <YAxis allowDecimals={false} width={28} tick={{ fontSize: 11 }} />
+                      <XAxis dataKey="date" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
+                      <YAxis allowDecimals={false} width={24} tick={{ fontSize: 10 }} />
                       <Tooltip />
                       <Bar dataKey="count" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
                     </BarChart>
@@ -210,10 +215,14 @@ export default function HomePage() {
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <Card>
-      <CardContent className="p-3">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="font-display tabular mt-1 text-2xl font-semibold tracking-tight">{value}</p>
+    <Card className="min-w-0 overflow-hidden">
+      <CardContent className="p-2.5 sm:p-3">
+        <p className="text-[11px] leading-tight text-muted-foreground break-words sm:text-xs">
+          {label}
+        </p>
+        <p className="font-display tabular mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
+          {value}
+        </p>
       </CardContent>
     </Card>
   )
@@ -222,7 +231,7 @@ function StatCard({ label, value }: { label: string; value: number }) {
 function DashboardSkeleton() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading dashboard">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Skeleton className="h-20" />
         <Skeleton className="h-20" />
         <Skeleton className="h-20" />

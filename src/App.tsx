@@ -32,10 +32,10 @@ function markBooted() {
 
 function PageFallback() {
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
-      <Skeleton className="h-8 w-40" />
-      <Skeleton className="h-4 w-64" />
-      <div className="grid grid-cols-3 gap-3">
+    <div className="page-shell flex flex-col gap-4">
+      <Skeleton className="h-8 w-40 max-w-full" />
+      <Skeleton className="h-4 w-64 max-w-full" />
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Skeleton className="h-20" />
         <Skeleton className="h-20" />
         <Skeleton className="h-20" />
@@ -53,11 +53,15 @@ function AuthenticatedApp() {
 
   return (
     <div
-      className="min-h-dvh transition-[padding-bottom] duration-300 ease-out"
-      style={{ paddingBottom: dockOpen ? '5.75rem' : '5rem' }}
+      className="relative w-full min-w-0 max-w-[100vw] min-h-dvh overflow-x-clip transition-[padding-bottom] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+      style={{
+        paddingBottom: dockOpen
+          ? 'calc(5.75rem + env(safe-area-inset-bottom, 0px))'
+          : 'calc(5rem + env(safe-area-inset-bottom, 0px))',
+      }}
     >
       <AppHeader />
-      <main>
+      <main className="w-full min-w-0 overflow-x-clip">
         <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
