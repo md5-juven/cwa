@@ -1,9 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { NavLink, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronDown, ClipboardList, LayoutDashboard, Menu } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 const items = [
@@ -33,15 +30,17 @@ interface BottomNavProps {
   onOpenChange?: (open: boolean) => void
 }
 
+/**
+ * Instant dock — no Framer Motion, no portal, no backdrop-blur, no full-width
+ * hit layers. Intermediate wrappers stay pointer-events-none so only the real
+ * controls receive taps (critical on older iPad Safari).
+ */
 export function BottomNav({ onOpenChange }: BottomNavProps) {
   const location = useLocation()
-  const [minimized, setMinimized] = useState(() => readMinimized() || location.pathname === '/form')
-  const [mounted, setMounted] = useState(false)
-  const lockUntil = useRef(0)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const navigate = useNavigate()
+  const [minimized, setMinimized] = useState(
+    () => location.pathname === '/form' || readMinimized()
+  )
 
   useEffect(() => {
     if (location.pathname === '/form') {
@@ -49,6 +48,7 @@ export function BottomNav({ onOpenChange }: BottomNavProps) {
       writeMinimized(true)
       return
     }
+    // Home: always show the bar so Form is one tap away
     setMinimized(false)
     writeMinimized(false)
   }, [location.pathname])
@@ -57,129 +57,100 @@ export function BottomNav({ onOpenChange }: BottomNavProps) {
     onOpenChange?.(!minimized)
   }, [minimized, onOpenChange])
 
-  const canInteract = () => Date.now() >= lockUntil.current
-
-  const lockBriefly = () => {
-    // Block double-taps while exit/enter layers swap (iOS eats the first tap otherwise)
-    lockUntil.current = Date.now() + 320
-  }
-
   const minimize = () => {
-    if (!canInteract()) return
-    lockBriefly()
     setMinimized(true)
     writeMinimized(true)
   }
 
   const expand = () => {
-    if (!canInteract()) return
-    lockBriefly()
     setMinimized(false)
     writeMinimized(false)
   }
 
-  const dock = (
+  const go = (to: string) => {
+    if (location.pathname === to) return
+    navigate(to)
+  }
+
+  return (
     <div
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pt-2 sm:px-4"
       style={{
         paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))',
-        transform: 'translateZ(0)',
       }}
     >
-      <div className="pointer-events-none relative w-full min-w-0 max-w-lg touch-manipulation sm:max-w-xl md:max-w-2xl">
-        <AnimatePresence initial={false} mode="wait">
-          {minimized ? (
-            <motion.div
-              key="dock-fab"
-              initial={{ opacity: 0, y: 10, scale: 0.96, pointerEvents: 'none' }}
-              animate={{ opacity: 1, y: 0, scale: 1, pointerEvents: 'auto' }}
-              exit={{ opacity: 0, y: 8, scale: 0.96, pointerEvents: 'none' }}
-              transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
-              className="pointer-events-auto flex justify-center"
+      {/* pointer-events-none on every wrapper — only buttons are tappable */}
+      <div className="pointer-events-none w-full min-w-0 max-w-lg sm:max-w-xl md:max-w-2xl">
+        {minimized ? (
+          <div className="pointer-events-none flex justify-center">
+            <button
+              type="button"
+              aria-label="Open navigation"
+              onClick={expand}
+              className={cn(
+                'pointer-events-auto flex size-14 items-center justify-center rounded-full',
+                'border border-border/80 bg-card text-foreground',
+                'shadow-[0_10px_40px_rgb(0_0_0/0.55),0_0_0_1px_rgb(255_255_255/0.06)]',
+                'touch-manipulation select-none [-webkit-tap-highlight-color:transparent]',
+                'cursor-pointer'
+              )}
             >
-              <Button
+              <Menu className="pointer-events-none size-5" aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <nav aria-label="Main" className="pointer-events-none">
+            <div
+              className={cn(
+                'pointer-events-none relative flex w-full min-w-0 items-stretch gap-1 rounded-2xl border border-white/10 bg-card p-1.5',
+                'shadow-[0_12px_40px_rgb(0_0_0/0.55),0_4px_16px_rgb(0_0_0/0.35),inset_0_1px_0_rgb(255_255_255/0.08)]'
+              )}
+            >
+              {items.map((item) => {
+                const isActive = item.end
+                  ? location.pathname === item.to
+                  : location.pathname === item.to ||
+                    location.pathname.startsWith(`${item.to}/`)
+
+                return (
+                  <button
+                    key={item.to}
+                    type="button"
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => go(item.to)}
+                    className={cn(
+                      'pointer-events-auto relative flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-xs font-medium sm:min-h-14 sm:px-3',
+                      'touch-manipulation select-none [-webkit-tap-highlight-color:transparent] cursor-pointer',
+                      isActive
+                        ? 'bg-secondary text-foreground'
+                        : 'text-muted-foreground'
+                    )}
+                  >
+                    <item.icon
+                      className="pointer-events-none size-5"
+                      strokeWidth={isActive ? 2.4 : 2}
+                      aria-hidden
+                    />
+                    <span className="pointer-events-none">{item.label}</span>
+                  </button>
+                )
+              })}
+
+              <button
                 type="button"
-                size="icon"
-                variant="secondary"
-                onClick={expand}
-                aria-label="Open navigation"
-                className="size-14 touch-manipulation rounded-full border border-border/80 bg-card/95 shadow-[0_10px_40px_rgb(0_0_0/0.55),0_0_0_1px_rgb(255_255_255/0.06)] backdrop-blur-xl active:scale-100"
-              >
-                <Menu className="pointer-events-none size-5" />
-              </Button>
-            </motion.div>
-          ) : (
-            <motion.nav
-              key="dock-bar"
-              initial={{ opacity: 0, y: 12, scale: 0.98, pointerEvents: 'none' }}
-              animate={{ opacity: 1, y: 0, scale: 1, pointerEvents: 'auto' }}
-              exit={{ opacity: 0, y: 10, scale: 0.98, pointerEvents: 'none' }}
-              transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
-              className="pointer-events-auto origin-bottom"
-              aria-label="Main"
-            >
-              <div
+                aria-label="Minimize navigation"
+                onClick={minimize}
                 className={cn(
-                  'relative flex w-full min-w-0 items-stretch gap-1 rounded-2xl border border-white/10 bg-card/95 p-1.5 backdrop-blur-xl',
-                  'shadow-[0_12px_40px_rgb(0_0_0/0.55),0_4px_16px_rgb(0_0_0/0.35),inset_0_1px_0_rgb(255_255_255/0.08)]'
+                  'pointer-events-auto my-auto mr-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground',
+                  'touch-manipulation select-none [-webkit-tap-highlight-color:transparent] cursor-pointer'
                 )}
               >
-                {items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    onClick={(e) => {
-                      if (!canInteract()) {
-                        e.preventDefault()
-                        return
-                      }
-                    }}
-                    className={({ isActive }) =>
-                      cn(
-                        'relative flex min-h-12 flex-1 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-xs font-medium transition-colors sm:min-h-14 sm:px-3',
-                        'cursor-pointer select-none [-webkit-tap-highlight-color:transparent]',
-                        isActive ? 'text-foreground' : 'text-muted-foreground'
-                      )
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        {isActive ? (
-                          <motion.span
-                            layoutId="bottom-nav-pill"
-                            className="pointer-events-none absolute inset-0 rounded-xl bg-secondary shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]"
-                            transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-                          />
-                        ) : null}
-                        <item.icon
-                          className="pointer-events-none relative z-10 size-5"
-                          strokeWidth={isActive ? 2.4 : 2}
-                        />
-                        <span className="pointer-events-none relative z-10">{item.label}</span>
-                      </>
-                    )}
-                  </NavLink>
-                ))}
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={minimize}
-                  aria-label="Minimize navigation"
-                  className="my-auto mr-0.5 shrink-0 touch-manipulation text-muted-foreground hover:text-foreground active:scale-100"
-                >
-                  <ChevronDown className="pointer-events-none size-4" />
-                </Button>
-              </div>
-            </motion.nav>
-          )}
-        </AnimatePresence>
+                <ChevronDown className="pointer-events-none size-4" aria-hidden />
+              </button>
+            </div>
+          </nav>
+        )}
       </div>
     </div>
   )
-
-  if (!mounted) return null
-  return createPortal(dock, document.body)
 }

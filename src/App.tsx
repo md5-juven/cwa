@@ -38,7 +38,7 @@ function AuthenticatedApp() {
 
   return (
     <div
-      className="relative w-full min-w-0 max-w-[100vw] min-h-dvh overflow-x-clip transition-[padding-bottom] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+      className="relative w-full min-w-0 max-w-[100vw] min-h-dvh overflow-x-clip"
       style={{
         paddingBottom: dockOpen
           ? 'calc(5.75rem + env(safe-area-inset-bottom, 0px))'
