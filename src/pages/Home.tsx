@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ComponentType } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   Bar,
   BarChart,
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useTap } from '@/hooks/useTap'
 import {
   Card,
   CardContent,
@@ -99,6 +100,7 @@ function pct(part: number, total: number) {
 }
 
 export default function HomePage() {
+  const navigate = useNavigate()
   const prefersHover = usePrefersHover()
   const cached = readCaptainsCache()
   const [rows, setRows] = useState<CaptainSheetRow[]>(cached?.rows ?? [])
@@ -107,6 +109,10 @@ export default function HomePage() {
   )
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
+  const addCaptainTap = useTap(() => navigate('/form'))
+  const refreshTap = useTap(() => {
+    void load(true)
+  })
 
   const load = async (background = false) => {
     if (background) setRefreshing(true)
@@ -173,20 +179,24 @@ export default function HomePage() {
         </div>
         <div className="flex min-w-0 items-center gap-2">
           <Button
+            type="button"
             variant="outline"
             size="icon"
             className="shrink-0"
-            onClick={() => load(true)}
             disabled={refreshing}
             aria-label="Refresh data"
+            {...refreshTap}
           >
             {refreshing ? <Spinner /> : <RefreshCw />}
           </Button>
-          <Button asChild className="min-w-0 flex-1" size="lg">
-            <Link to="/form">
-              <Plus data-icon="inline-start" />
-              Add captain
-            </Link>
+          <Button
+            type="button"
+            className="min-w-0 flex-1"
+            size="lg"
+            {...addCaptainTap}
+          >
+            <Plus data-icon="inline-start" />
+            Add captain
           </Button>
         </div>
       </header>

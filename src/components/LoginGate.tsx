@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { CwaLogo } from '@/components/CwaLogo'
@@ -27,6 +27,28 @@ export function LoginGate() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  // Dev-only: /?autologin=1 for Simulator tap debugging
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('autologin') !== '1') return
+    let cancelled = false
+    ;(async () => {
+      setLoading(true)
+      setName(LOCAL_USER.name)
+      setPassword(LOCAL_USER.password)
+      const result = await login(LOCAL_USER.name, LOCAL_USER.password)
+      if (cancelled) return
+      if (!result.ok) {
+        setError(result.error || 'Auto login failed')
+        setLoading(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [login])
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()

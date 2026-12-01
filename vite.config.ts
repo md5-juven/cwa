@@ -21,6 +21,10 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
+      // Listen on IPv4 + LAN so iOS Simulator / physical iPad can reach the app.
+      host: true,
+      port: 5173,
+      strictPort: true,
       proxy: sheet
         ? {
             '/api/sheet': {

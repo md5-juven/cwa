@@ -54,8 +54,8 @@ function AuthenticatedApp() {
         className="relative w-full min-w-0 max-w-[100vw] min-h-dvh"
         style={{
           paddingBottom: dockOpen
-            ? 'calc(5.75rem + env(safe-area-inset-bottom, 0px))'
-            : 'calc(5rem + env(safe-area-inset-bottom, 0px))',
+            ? 'calc(6.5rem + env(safe-area-inset-bottom, 0px))'
+            : 'calc(5.75rem + env(safe-area-inset-bottom, 0px))',
         }}
       >
         <AppHeader />
