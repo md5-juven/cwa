@@ -28,6 +28,13 @@ var CAPTAIN_HEADERS = [
   'Commission Other Apps',
   'Happy Earning Per 2KM',
   'Wait Time Per Ride',
+  'Biggest Problems',
+  'Biggest Problems Other',
+  'Work Days Per Week',
+  'Hours Per Day',
+  'Hardest Passenger Time',
+  'Try New Platform',
+  'Try New Platform Other',
   'Interest',
   'Description',
   'Submitted At',
@@ -170,14 +177,28 @@ function applyLocationMapLink(sheet, rowIndex, headers, locationText) {
   sheet.getRange(rowIndex, col).setRichTextValue(rich)
 }
 
-function appendCaptain(ss, row) {
-  var sheet = getCaptainSheet(ss)
+function ensureCaptainHeaders(sheet) {
   var headers = CAPTAIN_HEADERS
-  var firstRow = sheet.getRange(1, 1, 1, headers.length).getValues()[0]
-  var needsHeader = !firstRow[0]
-  if (needsHeader) {
+  var lastCol = Math.max(sheet.getLastColumn(), headers.length)
+  var existing = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) {
+    return String(h || '').trim()
+  })
+  var needsWrite = false
+  for (var i = 0; i < headers.length; i++) {
+    if (existing[i] !== headers[i]) {
+      needsWrite = true
+      break
+    }
+  }
+  if (needsWrite) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers])
   }
+  return headers
+}
+
+function appendCaptain(ss, row) {
+  var sheet = getCaptainSheet(ss)
+  var headers = ensureCaptainHeaders(sheet)
 
   var tz = Session.getScriptTimeZone() || 'Asia/Kolkata'
   var submittedAt =

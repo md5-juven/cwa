@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AppTagsInput } from '@/components/AppTagsInput'
+import { ChoiceList } from '@/components/ChoiceList'
 import { FormStepSwitch } from '@/components/FormStepSwitch'
 import { LocationCapture } from '@/components/LocationCapture'
 import { Button } from '@/components/ui/button'
@@ -31,10 +32,18 @@ import { buildSheetRow, validateCaptainForm } from '@/lib/validation'
 import { appendCaptainToCache } from '@/services/cache'
 import { submitCaptain } from '@/services/sheetApi'
 import {
+  BIGGEST_PROBLEM_OPTIONS,
+  HARDEST_PASSENGER_TIME_OPTIONS,
+  HOURS_PER_DAY_OPTIONS,
   INCOME_PERIODS,
   INITIAL_FORM,
+  TRY_NEW_PLATFORM_OPTIONS,
+  WORK_DAYS_OPTIONS,
   type CaptainFormState,
+  type HardestPassengerTime,
+  type HoursPerDay,
   type IncomePeriod,
+  type WorkDaysPerWeek,
 } from '@/types/captain'
 
 type SubmitStatus = 'idle' | 'loading' | 'done' | 'error'
@@ -85,6 +94,13 @@ export default function FormPage() {
       incomes: true,
       happyEarningPer2Km: true,
       waitTimePerRide: true,
+      biggestProblems: true,
+      biggestProblemsOther: true,
+      workDaysPerWeek: true,
+      hoursPerDay: true,
+      hardestPassengerTime: true,
+      tryNewPlatform: true,
+      tryNewPlatformOther: true,
       interest: true,
       phone: true,
       pincode: true,
@@ -408,12 +424,152 @@ export default function FormPage() {
                   disabled={busy}
                   placeholder="e.g. 5 min"
                   aria-invalid={!!showError('waitTimePerRide')}
-                 
                 />
                 {showError('waitTimePerRide') ? (
                   <FieldError>{showError('waitTimePerRide')}</FieldError>
                 ) : null}
               </Field>
+
+              <Field data-invalid={!!showError('biggestProblems') || undefined}>
+                <FieldLabel>Biggest problems with apps</FieldLabel>
+                <FieldDescription>Select all that apply</FieldDescription>
+                <ChoiceList
+                  multi
+                  aria-label="Biggest problems with apps"
+                  options={BIGGEST_PROBLEM_OPTIONS.map((label) => ({
+                    value: label,
+                    label,
+                  }))}
+                  value={form.biggestProblems}
+                  exclusiveValue="No major problem"
+                  disabled={busy}
+                  onChange={(value) => {
+                    update('biggestProblems', value as string[])
+                    markTouched('biggestProblems')
+                  }}
+                />
+                {showError('biggestProblems') ? (
+                  <FieldError>{showError('biggestProblems')}</FieldError>
+                ) : null}
+              </Field>
+
+              {form.biggestProblems.includes('Other') ? (
+                <Field data-invalid={!!showError('biggestProblemsOther') || undefined}>
+                  <FieldLabel htmlFor="biggestProblemsOther">Other problem</FieldLabel>
+                  <Input
+                    id="biggestProblemsOther"
+                    value={form.biggestProblemsOther}
+                    onChange={(e) => update('biggestProblemsOther', e.target.value)}
+                    onBlur={() => markTouched('biggestProblemsOther')}
+                    disabled={busy}
+                    placeholder="Describe the other problem"
+                    aria-invalid={!!showError('biggestProblemsOther')}
+                  />
+                  {showError('biggestProblemsOther') ? (
+                    <FieldError>{showError('biggestProblemsOther')}</FieldError>
+                  ) : null}
+                </Field>
+              ) : null}
+
+              <Field data-invalid={!!showError('workDaysPerWeek') || undefined}>
+                <FieldLabel>How many days do you work per week?</FieldLabel>
+                <ChoiceList
+                  aria-label="Work days per week"
+                  options={WORK_DAYS_OPTIONS.map((label) => ({
+                    value: label,
+                    label,
+                  }))}
+                  value={form.workDaysPerWeek}
+                  disabled={busy}
+                  onChange={(value) => {
+                    update('workDaysPerWeek', value as WorkDaysPerWeek)
+                    markTouched('workDaysPerWeek')
+                  }}
+                />
+                {showError('workDaysPerWeek') ? (
+                  <FieldError>{showError('workDaysPerWeek')}</FieldError>
+                ) : null}
+              </Field>
+
+              <Field data-invalid={!!showError('hoursPerDay') || undefined}>
+                <FieldLabel>How many hours do you drive per day?</FieldLabel>
+                <ChoiceList
+                  aria-label="Hours driven per day"
+                  options={HOURS_PER_DAY_OPTIONS.map((label) => ({
+                    value: label,
+                    label,
+                  }))}
+                  value={form.hoursPerDay}
+                  disabled={busy}
+                  onChange={(value) => {
+                    update('hoursPerDay', value as HoursPerDay)
+                    markTouched('hoursPerDay')
+                  }}
+                />
+                {showError('hoursPerDay') ? (
+                  <FieldError>{showError('hoursPerDay')}</FieldError>
+                ) : null}
+              </Field>
+
+              <Field data-invalid={!!showError('hardestPassengerTime') || undefined}>
+                <FieldLabel>When is it hardest to find passengers?</FieldLabel>
+                <ChoiceList
+                  aria-label="Hardest time to find passengers"
+                  options={HARDEST_PASSENGER_TIME_OPTIONS.map((label) => ({
+                    value: label,
+                    label,
+                  }))}
+                  value={form.hardestPassengerTime}
+                  disabled={busy}
+                  onChange={(value) => {
+                    update('hardestPassengerTime', value as HardestPassengerTime)
+                    markTouched('hardestPassengerTime')
+                  }}
+                />
+                {showError('hardestPassengerTime') ? (
+                  <FieldError>{showError('hardestPassengerTime')}</FieldError>
+                ) : null}
+              </Field>
+
+              <Field data-invalid={!!showError('tryNewPlatform') || undefined}>
+                <FieldLabel>What would make you try a new platform?</FieldLabel>
+                <FieldDescription>Select all that apply</FieldDescription>
+                <ChoiceList
+                  multi
+                  aria-label="Reasons to try a new platform"
+                  options={TRY_NEW_PLATFORM_OPTIONS.map((label) => ({
+                    value: label,
+                    label,
+                  }))}
+                  value={form.tryNewPlatform}
+                  disabled={busy}
+                  onChange={(value) => {
+                    update('tryNewPlatform', value as string[])
+                    markTouched('tryNewPlatform')
+                  }}
+                />
+                {showError('tryNewPlatform') ? (
+                  <FieldError>{showError('tryNewPlatform')}</FieldError>
+                ) : null}
+              </Field>
+
+              {form.tryNewPlatform.includes('Other') ? (
+                <Field data-invalid={!!showError('tryNewPlatformOther') || undefined}>
+                  <FieldLabel htmlFor="tryNewPlatformOther">Other reason</FieldLabel>
+                  <Input
+                    id="tryNewPlatformOther"
+                    value={form.tryNewPlatformOther}
+                    onChange={(e) => update('tryNewPlatformOther', e.target.value)}
+                    onBlur={() => markTouched('tryNewPlatformOther')}
+                    disabled={busy}
+                    placeholder="Describe what else would help"
+                    aria-invalid={!!showError('tryNewPlatformOther')}
+                  />
+                  {showError('tryNewPlatformOther') ? (
+                    <FieldError>{showError('tryNewPlatformOther')}</FieldError>
+                  ) : null}
+                </Field>
+              ) : null}
 
               <Field data-invalid={!!showError('interest') || undefined}>
                 <FieldLabel>Interest</FieldLabel>

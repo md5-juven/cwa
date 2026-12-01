@@ -63,6 +63,36 @@ export function validateCaptainForm(form: CaptainFormState): FormErrors {
     errors.waitTimePerRide = 'Wait time is required'
   }
 
+  if (form.biggestProblems.length === 0) {
+    errors.biggestProblems = 'Select at least one option'
+  } else if (
+    form.biggestProblems.includes('Other') &&
+    !form.biggestProblemsOther.trim()
+  ) {
+    errors.biggestProblemsOther = 'Describe the other problem'
+  }
+
+  if (!form.workDaysPerWeek) {
+    errors.workDaysPerWeek = 'Select how many days they work'
+  }
+
+  if (!form.hoursPerDay) {
+    errors.hoursPerDay = 'Select how many hours they drive'
+  }
+
+  if (!form.hardestPassengerTime) {
+    errors.hardestPassengerTime = 'Select the hardest time to find passengers'
+  }
+
+  if (form.tryNewPlatform.length === 0) {
+    errors.tryNewPlatform = 'Select at least one option'
+  } else if (
+    form.tryNewPlatform.includes('Other') &&
+    !form.tryNewPlatformOther.trim()
+  ) {
+    errors.tryNewPlatformOther = 'Describe what else would help'
+  }
+
   if (!form.interest) {
     errors.interest = 'Select interested or not interested'
   }
@@ -99,6 +129,17 @@ export function buildSheetRow(
     'Commission Other Apps': form.commissionOtherApps.trim(),
     'Happy Earning Per 2KM': form.happyEarningPer2Km.trim(),
     'Wait Time Per Ride': form.waitTimePerRide.trim(),
+    'Biggest Problems': form.biggestProblems.join(', '),
+    'Biggest Problems Other': form.biggestProblems.includes('Other')
+      ? form.biggestProblemsOther.trim()
+      : '',
+    'Work Days Per Week': form.workDaysPerWeek,
+    'Hours Per Day': form.hoursPerDay,
+    'Hardest Passenger Time': form.hardestPassengerTime,
+    'Try New Platform': form.tryNewPlatform.join(', '),
+    'Try New Platform Other': form.tryNewPlatform.includes('Other')
+      ? form.tryNewPlatformOther.trim()
+      : '',
     Interest: form.interest,
     Description: form.description.trim(),
     'Submitted By': submittedBy,
