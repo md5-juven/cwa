@@ -34,6 +34,13 @@ function AuthenticatedApp() {
   const { user } = useAuth()
   const [dockOpen, setDockOpen] = useState(true)
 
+  // Radix dialogs can leave body { pointer-events: none } if a close race fails.
+  useEffect(() => {
+    if (document.body.style.pointerEvents === 'none') {
+      document.body.style.pointerEvents = ''
+    }
+  }, [user])
+
   if (!user) return <LoginGate />
 
   return (

@@ -26,7 +26,7 @@ export function FormStepSwitch({ value, onChange, disabled }: FormStepSwitchProp
               'flex min-h-14 touch-manipulation flex-col items-start justify-center rounded-lg px-3.5 py-2.5 text-left transition-colors select-none disabled:opacity-50',
               active
                 ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:bg-background/50 hover:text-foreground'
+                : 'text-muted-foreground active:bg-background/50 active:text-foreground'
             )}
           >
             <span className="text-[11px] font-medium uppercase tracking-[0.08em] opacity-70">

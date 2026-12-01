@@ -32,19 +32,20 @@ export function InterestToggle({ value, disabled, onChange }: InterestToggleProp
             onClick={() => onChange(option.value)}
             className={cn(
               'relative flex h-full min-w-0 touch-manipulation items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors select-none disabled:opacity-50',
+              '[-webkit-tap-highlight-color:transparent]',
               active
                 ? 'text-foreground'
-                : 'text-muted-foreground hover:text-foreground'
+                : 'text-muted-foreground active:text-foreground'
             )}
           >
             {active ? (
               <motion.span
                 layoutId="interest-toggle-pill"
-                className="absolute inset-0 rounded-lg bg-secondary ring-1 ring-foreground/15"
+                className="pointer-events-none absolute inset-0 rounded-lg bg-secondary ring-1 ring-foreground/15"
                 transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
               />
             ) : null}
-            <span className={cn('relative z-10', active && 'font-semibold')}>
+            <span className={cn('pointer-events-none relative z-10', active && 'font-semibold')}>
               {option.label}
             </span>
           </button>
