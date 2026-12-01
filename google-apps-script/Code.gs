@@ -147,6 +147,29 @@ function getUserNames(ss) {
   return names
 }
 
+/** Build a Google Maps search URL from "lat, lng" text. */
+function mapsSearchUrl(location) {
+  var trimmed = String(location || '').trim()
+  if (!trimmed) return ''
+  var match = trimmed.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/)
+  if (!match) return ''
+  return (
+    'https://www.google.com/maps/search/?api=1&query=' +
+    encodeURIComponent(match[1] + ',' + match[2])
+  )
+}
+
+/** Turn the Location cell into a clickable Maps link (opens app on mobile). */
+function applyLocationMapLink(sheet, rowIndex, headers, locationText) {
+  var col = headers.indexOf('Location') + 1
+  if (col < 1) return
+  var text = String(locationText || '').trim()
+  var url = mapsSearchUrl(text)
+  if (!text || !url) return
+  var rich = SpreadsheetApp.newRichTextValue().setText(text).setLinkUrl(url).build()
+  sheet.getRange(rowIndex, col).setRichTextValue(rich)
+}
+
 function appendCaptain(ss, row) {
   var sheet = getCaptainSheet(ss)
   var headers = CAPTAIN_HEADERS
@@ -166,6 +189,10 @@ function appendCaptain(ss, row) {
     return row[h] == null ? '' : String(row[h])
   })
   sheet.appendRow(values)
+
+  var lastRow = sheet.getLastRow()
+  applyLocationMapLink(sheet, lastRow, headers, row['Location'])
+
   return { success: true, submittedAt: submittedAt }
 }
 
