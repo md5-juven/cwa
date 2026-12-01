@@ -44,37 +44,44 @@ function AuthenticatedApp() {
   if (!user) return <LoginGate />
 
   return (
-    <div
-      className="relative w-full min-w-0 max-w-[100vw] min-h-dvh overflow-x-clip"
-      style={{
-        paddingBottom: dockOpen
-          ? 'calc(5.75rem + env(safe-area-inset-bottom, 0px))'
-          : 'calc(5rem + env(safe-area-inset-bottom, 0px))',
-      }}
-    >
-      <AppHeader />
-      <main className="w-full min-w-0 overflow-x-clip">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <Suspense fallback={<HomeFallback />}>
-                <HomePage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/form"
-            element={
-              <Suspense fallback={<FormFallback />}>
-                <FormPage />
-              </Suspense>
-            }
-          />
-        </Routes>
-      </main>
+    <>
+      {/*
+        Keep overflow clipping off any ancestor of the dock.
+        iOS Safari breaks position:fixed hit-testing inside overflow/transform
+        containers — taps miss until you tap "outside" and retry.
+      */}
+      <div
+        className="relative w-full min-w-0 max-w-[100vw] min-h-dvh"
+        style={{
+          paddingBottom: dockOpen
+            ? 'calc(5.75rem + env(safe-area-inset-bottom, 0px))'
+            : 'calc(5rem + env(safe-area-inset-bottom, 0px))',
+        }}
+      >
+        <AppHeader />
+        <main className="w-full min-w-0 overflow-x-hidden">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <Suspense fallback={<HomeFallback />}>
+                  <HomePage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/form"
+              element={
+                <Suspense fallback={<FormFallback />}>
+                  <FormPage />
+                </Suspense>
+              }
+            />
+          </Routes>
+        </main>
+      </div>
       <BottomNav onOpenChange={setDockOpen} />
-    </div>
+    </>
   )
 }
 
