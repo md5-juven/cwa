@@ -23,7 +23,7 @@ export function FormStepSwitch({ value, onChange, disabled }: FormStepSwitchProp
             disabled={disabled}
             onClick={() => onChange(step.id)}
             className={cn(
-              'flex min-h-14 flex-col items-start justify-center rounded-lg px-3.5 py-2.5 text-left transition-colors disabled:opacity-50',
+              'flex min-h-14 touch-manipulation flex-col items-start justify-center rounded-lg px-3.5 py-2.5 text-left transition-colors select-none disabled:opacity-50',
               active
                 ? 'bg-background text-foreground shadow-sm'
                 : 'text-muted-foreground hover:bg-background/50 hover:text-foreground'

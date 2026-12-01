@@ -104,6 +104,8 @@
     width: 100%;
     max-width: 100%;
     overflow-x: clip;
+    /* Reduce iOS double-tap / delayed click quirks */
+    touch-action: manipulation;
   }
 
   body {
@@ -114,6 +116,16 @@
     min-height: 100svh;
     overflow-x: clip;
     overscroll-behavior-x: none;
+    -webkit-touch-callout: none;
+  }
+
+  button,
+  a,
+  [role='button'],
+  [role='radio'],
+  [role='tab'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   #root {

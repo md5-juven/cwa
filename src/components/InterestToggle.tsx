@@ -31,7 +31,7 @@ export function InterestToggle({ value, disabled, onChange }: InterestToggleProp
             disabled={disabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              'relative flex h-full min-w-0 items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors disabled:opacity-50',
+              'relative flex h-full min-w-0 touch-manipulation items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors select-none disabled:opacity-50',
               active
                 ? 'text-foreground'
                 : 'text-muted-foreground hover:text-foreground'
