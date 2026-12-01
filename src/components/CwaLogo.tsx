@@ -8,11 +8,11 @@ type CwaLogoProps = {
 
 /**
  * Road geometry for CWA.
- * A: legs only — the curved road-arrow is the crossbar, with a knockout
+ * A: legs only. The curved road-arrow is the crossbar, with a knockout
  * so it reads as passing through the right leg (matches design reference).
  */
 function CwaWordmarkPaths() {
-  // Arrow centerline: bottom-left of A → arc through mid → horizontal exit
+  // Arrow centerline: bottom-left of A, arc through mid, horizontal exit
   const arrowPath =
     'M 111 39 C 118 39.5 123 36 126.5 29.5 C 130 23.5 136 20.5 146 20.5 L 152 20.5'
 
@@ -30,12 +30,12 @@ function CwaWordmarkPaths() {
         {/* W */}
         <path d="M48 11 L60.5 37.5 L73 11 L85.5 37.5 L98 11" strokeWidth="8.5" />
 
-        {/* A — legs only (no flat bar; arrow is the crossbar) */}
+        {/* A legs only (no flat bar; arrow is the crossbar) */}
         <path d="M112 38.5 L126 10.5" strokeWidth="8.5" />
         <path d="M126 10.5 L140 38.5" strokeWidth="8.5" />
       </g>
 
-      {/* Knockout halo under arrow — punches a gap through the A */}
+      {/* Knockout halo under arrow; punches a gap through the A */}
       <path
         d={arrowPath}
         fill="none"

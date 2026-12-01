@@ -47,7 +47,7 @@ import type { CaptainSheetRow } from '@/types/captain'
 const INTERESTED = 'Interested'
 const NOT_INTERESTED = 'Not interested'
 
-/** Fixed chart heights — skeletons must match to avoid CLS */
+/** Fixed chart heights; skeletons must match to avoid CLS */
 const PIE_CHART_HEIGHT = 220
 const BAR_CHART_HEIGHT = 240
 

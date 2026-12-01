@@ -84,7 +84,7 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  /* Soft steel / teal accents — readable on zinc dark, not purple or washed-out */
+  /* Soft steel / teal accents; readable on zinc dark, not purple or washed-out */
   --chart-1: oklch(0.78 0.07 235);
   --chart-2: oklch(0.76 0.09 175);
   --chart-3: oklch(0.8 0.08 85);

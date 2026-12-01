@@ -16,9 +16,9 @@ type Status = 'idle' | 'loading' | 'success' | 'error'
 function permissionDeniedMessage() {
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
   if (isIOS) {
-    return 'Location blocked. In Safari: aA → Website Settings → Location → Allow, then tap again.'
+    return 'Location blocked. In Safari: aA > Website Settings > Location > Allow, then tap again.'
   }
-  return 'Location blocked. Open site settings → Location → Allow, then tap again.'
+  return 'Location blocked. Open site settings > Location > Allow, then tap again.'
 }
 
 export function LocationCapture({
@@ -105,7 +105,7 @@ export function LocationCapture({
         }
       }
     } catch {
-      // Safari may throw on permissions.query — still try getCurrentPosition.
+      // Safari may throw on permissions.query; still try getCurrentPosition.
     }
 
     requestPosition()

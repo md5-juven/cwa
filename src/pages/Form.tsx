@@ -226,7 +226,7 @@ export default function FormPage() {
                   onCapture={({ latitude, longitude, location }) => {
                     setForm((prev) => {
                       const next = { ...prev, latitude, longitude, location }
-                      // Persist immediately — iOS may reload after granting location
+                      // Persist immediately; iOS may reload after granting location
                       writeFormDraft(next, tab)
                       return next
                     })
@@ -280,7 +280,7 @@ export default function FormPage() {
               <Field data-invalid={!!showError('incomes') || undefined}>
                 <FieldLabel>Income</FieldLabel>
                 <FieldDescription>
-                  Add Daily, Weekly, or Monthly — enter one or more.
+                  Add Daily, Weekly, or Monthly. Enter one or more.
                 </FieldDescription>
                 <div className="flex flex-col gap-2.5">
                   {form.incomes.map((entry, index) => {

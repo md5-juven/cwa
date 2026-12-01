@@ -63,7 +63,7 @@ export function HomeFallback() {
   )
 }
 
-/** Form lazy-load placeholder — personal step layout */
+/** Form lazy-load placeholder for the personal step layout */
 export function FormFallback() {
   return (
     <div className="page-shell flex flex-col gap-4" aria-busy="true" aria-label="Loading form">
