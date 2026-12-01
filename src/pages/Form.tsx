@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { InterestToggle } from '@/components/InterestToggle'
 import { useAuth } from '@/context/AuthContext'
 import { clearFormDraft, readFormDraft, writeFormDraft } from '@/lib/formDraft'
 import { buildSheetRow, validateCaptainForm } from '@/lib/validation'
@@ -35,7 +35,6 @@ import {
   INITIAL_FORM,
   type CaptainFormState,
   type IncomePeriod,
-  type InterestStatus,
 } from '@/types/captain'
 
 type SubmitStatus = 'idle' | 'loading' | 'done' | 'error'
@@ -418,31 +417,14 @@ export default function FormPage() {
 
               <Field data-invalid={!!showError('interest') || undefined}>
                 <FieldLabel>Interest</FieldLabel>
-                <ToggleGroup
-                  type="single"
-                  value={form.interest || undefined}
-                  onValueChange={(v) => {
-                    if (!v) return
-                    update('interest', v as InterestStatus)
+                <InterestToggle
+                  value={form.interest}
+                  disabled={busy}
+                  onChange={(v) => {
+                    update('interest', v)
                     markTouched('interest')
                   }}
-                  spacing={1}
-                  className="grid h-12 w-full grid-cols-2 rounded-xl border border-input bg-muted/40 p-1"
-                  disabled={busy}
-                >
-                  <ToggleGroupItem
-                    value="Interested"
-                    className="h-full min-w-0 rounded-lg border-0 px-2 text-sm shadow-none hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm"
-                  >
-                    Interested
-                  </ToggleGroupItem>
-                  <ToggleGroupItem
-                    value="Not interested"
-                    className="h-full min-w-0 rounded-lg border-0 px-2 text-sm shadow-none hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm"
-                  >
-                    Not interested
-                  </ToggleGroupItem>
-                </ToggleGroup>
+                />
                 {showError('interest') ? <FieldError>{showError('interest')}</FieldError> : null}
               </Field>
 

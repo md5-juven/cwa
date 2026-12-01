@@ -1,0 +1,55 @@
+import { motion } from 'framer-motion'
+import { cn } from '@/lib/utils'
+import type { InterestStatus } from '@/types/captain'
+
+const OPTIONS: { value: InterestStatus; label: string }[] = [
+  { value: 'Interested', label: 'Interested' },
+  { value: 'Not interested', label: 'Not interested' },
+]
+
+interface InterestToggleProps {
+  value: InterestStatus | ''
+  disabled?: boolean
+  onChange: (value: InterestStatus) => void
+}
+
+export function InterestToggle({ value, disabled, onChange }: InterestToggleProps) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Interest"
+      className="grid h-12 w-full grid-cols-2 rounded-xl border border-dashed border-border bg-muted/30 p-1"
+    >
+      {OPTIONS.map((option) => {
+        const active = value === option.value
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            disabled={disabled}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              'relative flex h-full min-w-0 items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors disabled:opacity-50',
+              active
+                ? 'text-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {active ? (
+              <motion.span
+                layoutId="interest-toggle-pill"
+                className="absolute inset-0 rounded-lg bg-secondary ring-1 ring-foreground/15"
+                transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
+              />
+            ) : null}
+            <span className={cn('relative z-10', active && 'font-semibold')}>
+              {option.label}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
