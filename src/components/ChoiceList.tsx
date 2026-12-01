@@ -1,11 +1,13 @@
+import { useRef } from 'react'
 import { Check } from 'lucide-react'
-import { useTap } from '@/hooks/useTap'
 import { cn } from '@/lib/utils'
 
 export type ChoiceOption = {
   value: string
   label: string
 }
+
+const MOVE_THRESHOLD_PX = 12
 
 function ChoiceRow({
   option,
@@ -20,7 +22,10 @@ function ChoiceRow({
   disabled?: boolean
   onToggle: () => void
 }) {
-  const tap = useTap(onToggle)
+  // Track movement so a scroll that ends on this row does not select it.
+  // Use native click only (no touchend preventDefault) to avoid iOS scroll/focus jumps.
+  const start = useRef<{ x: number; y: number } | null>(null)
+  const scrolled = useRef(false)
 
   return (
     <button
@@ -28,7 +33,33 @@ function ChoiceRow({
       role={multi ? 'checkbox' : 'radio'}
       aria-checked={active}
       disabled={disabled}
-      {...(disabled ? {} : tap)}
+      onTouchStart={(event) => {
+        const touch = event.changedTouches[0] ?? event.touches[0]
+        if (!touch) return
+        start.current = { x: touch.clientX, y: touch.clientY }
+        scrolled.current = false
+      }}
+      onTouchMove={(event) => {
+        const touch = event.changedTouches[0] ?? event.touches[0]
+        if (!touch || !start.current) return
+        if (
+          Math.abs(touch.clientX - start.current.x) > MOVE_THRESHOLD_PX ||
+          Math.abs(touch.clientY - start.current.y) > MOVE_THRESHOLD_PX
+        ) {
+          scrolled.current = true
+        }
+      }}
+      onClick={(event) => {
+        if (scrolled.current) {
+          scrolled.current = false
+          start.current = null
+          event.preventDefault()
+          return
+        }
+        onToggle()
+        // Keep focus from jumping to nearby text inputs / scrolling the page
+        event.currentTarget.blur()
+      }}
       className={cn(
         'flex min-h-12 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm transition-colors',
         'touch-manipulation select-none [-webkit-tap-highlight-color:transparent]',
@@ -40,7 +71,7 @@ function ChoiceRow({
     >
       <span
         className={cn(
-          'flex size-5 shrink-0 items-center justify-center border',
+          'pointer-events-none flex size-5 shrink-0 items-center justify-center border',
           multi ? 'rounded-md' : 'rounded-full',
           active
             ? 'border-foreground bg-foreground text-background'
@@ -50,7 +81,12 @@ function ChoiceRow({
       >
         {active ? <Check className="size-3.5" strokeWidth={3} /> : null}
       </span>
-      <span className={cn('min-w-0 flex-1 leading-snug', active && 'font-medium')}>
+      <span
+        className={cn(
+          'pointer-events-none min-w-0 flex-1 leading-snug',
+          active && 'font-medium'
+        )}
+      >
         {option.label}
       </span>
     </button>
